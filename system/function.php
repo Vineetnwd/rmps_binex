@@ -2974,4 +2974,183 @@ function calculate_student_attendance($student_id, $exam_id, $student_class, $br
     ];
 }
 
+/**
+ * Fetch subjects available for exam marks entry for a given class/section.
+ * Resolves teacher assignments from timetable without fragile SQL JOINs.
+ */
+function get_exam_entry_subjects_list($class, $section, $branch_id, $is_teacher = false, $teacher_id = 0) {
+    global $con;
+
+    $class = trim((string) $class);
+    $section = trim((string) $section);
+    $branch_id = (int) $branch_id;
+    $teacher_id = (int) $teacher_id;
+
+    if ($class === '') {
+        return [];
+    }
+
+    $class_esc = mysqli_real_escape_string($con, $class);
+    $section_esc = mysqli_real_escape_string($con, $section);
+
+    if ($is_teacher) {
+        if ($teacher_id <= 0) {
+            return [];
+        }
+
+        $tt_sql = "SELECT DISTINCT subject FROM timetable 
+                   WHERE teacher_id = '$teacher_id' 
+                   AND student_class = '$class_esc' 
+                   " . ($section_esc !== '' ? "AND student_section = '$section_esc' " : "") . "
+                   AND status = 'ACTIVE' 
+                   AND branch_id = '$branch_id'";
+        $tt_res = direct_sql($tt_sql, 'get', false);
+
+        if (($tt_res['status'] ?? '') !== 'success' || empty($tt_res['data'])) {
+            return [];
+        }
+
+        $subjects_by_id = [];
+        foreach ($tt_res['data'] as $row) {
+            $subj_trim = trim((string) ($row['subject'] ?? ''));
+            if ($subj_trim === '') {
+                continue;
+            }
+
+            if (ctype_digit($subj_trim)) {
+                $sub_id_int = (int) $subj_trim;
+                $sub_sql = "SELECT id, subject_name, show_in_report, status FROM subject 
+                            WHERE id = '$sub_id_int' 
+                            AND (status = 'ACTIVE' OR status IS NULL OR status = '') 
+                            AND (branch_id = '$branch_id' OR branch_id = 0 OR branch_id IS NULL OR branch_id = '') 
+                            ORDER BY branch_id DESC LIMIT 1";
+            } else {
+                $subj_esc = mysqli_real_escape_string($con, $subj_trim);
+                $sub_sql = "SELECT id, subject_name, show_in_report, status FROM subject 
+                            WHERE LOWER(TRIM(subject_name)) = LOWER('$subj_esc') 
+                            AND (status = 'ACTIVE' OR status IS NULL OR status = '') 
+                            AND (branch_id = '$branch_id' OR branch_id = 0 OR branch_id IS NULL OR branch_id = '') 
+                            ORDER BY FIND_IN_SET('$class_esc', REPLACE(REPLACE(student_class, ', ', ','), ' ,', ',')) DESC, branch_id DESC LIMIT 1";
+            }
+
+            $matched_sub = null;
+            $sub_res = direct_sql($sub_sql, 'get', false);
+            if (($sub_res['status'] ?? '') === 'success' && !empty($sub_res['data'])) {
+                $matched_sub = $sub_res['data'][0];
+            }
+
+            if ($matched_sub) {
+                $sid = $matched_sub['id'];
+                $subjects_by_id['id_' . $sid] = [
+                    'id' => $sid,
+                    'subject_name' => $matched_sub['subject_name']
+                ];
+            } else {
+                // Show subject directly as assigned in class routine (timetable)
+                $subjects_by_id['raw_' . strtolower($subj_trim)] = [
+                    'id' => $subj_trim,
+                    'subject_name' => $subj_trim
+                ];
+            }
+        }
+
+        $subjects = array_values($subjects_by_id);
+        usort($subjects, function ($a, $b) {
+            return strcasecmp($a['subject_name'], $b['subject_name']);
+        });
+        return $subjects;
+    }
+
+    $sql = "SELECT id, subject_name FROM subject 
+            WHERE FIND_IN_SET('$class_esc', REPLACE(REPLACE(student_class, ', ', ','), ' ,', ',')) 
+            AND (status = 'ACTIVE' OR status IS NULL OR status = '') 
+            AND (branch_id = '$branch_id' OR branch_id = 0 OR branch_id IS NULL OR branch_id = '') 
+            AND (show_in_report IS NULL OR TRIM(show_in_report) = '' OR UPPER(TRIM(show_in_report)) = 'YES') 
+            ORDER BY subject_order, subject_name ASC";
+    $res = direct_sql($sql, 'get', false);
+    if (($res['status'] ?? '') !== 'success' && !empty($res['message']) && stripos($res['message'], 'subject_order') !== false) {
+        $sql = "SELECT id, subject_name FROM subject 
+                WHERE FIND_IN_SET('$class_esc', REPLACE(REPLACE(student_class, ', ', ','), ' ,', ',')) 
+                AND (status = 'ACTIVE' OR status IS NULL OR status = '') 
+                AND (branch_id = '$branch_id' OR branch_id = 0 OR branch_id IS NULL OR branch_id = '') 
+                AND (show_in_report IS NULL OR TRIM(show_in_report) = '' OR UPPER(TRIM(show_in_report)) = 'YES') 
+                ORDER BY subject_name ASC";
+        $res = direct_sql($sql, 'get', false);
+    }
+    if (($res['status'] ?? '') === 'success' && !empty($res['data'])) {
+        return $res['data'];
+    }
+
+    $tt_sql = "SELECT DISTINCT subject FROM timetable 
+               WHERE student_class = '$class_esc' 
+               " . ($section_esc !== '' ? "AND student_section = '$section_esc' " : "") . "
+               AND status = 'ACTIVE' 
+               AND (branch_id = '$branch_id' OR branch_id = 0 OR branch_id IS NULL OR branch_id = '') 
+               ORDER BY subject ASC";
+    $tt_res = direct_sql($tt_sql, 'get', false);
+    if (($tt_res['status'] ?? '') !== 'success' || empty($tt_res['data'])) {
+        return [];
+    }
+
+    $fallback = [];
+    foreach ($tt_res['data'] as $row) {
+        $subj_trim = trim((string) ($row['subject'] ?? ''));
+        if ($subj_trim !== '') {
+            $fallback[] = ['id' => $subj_trim, 'subject_name' => $subj_trim];
+        }
+    }
+    return $fallback;
+}
+
+/**
+ * Summarize salary payments from salary_txn for an employee and month (YYYY-MM).
+ */
+function get_salary_month_payment_summary($emp_id, $month, $branch_id) {
+    global $con;
+    $emp_id = (int) $emp_id;
+    $branch_id = (int) $branch_id;
+    $month = trim((string) $month);
+
+    if ($emp_id <= 0 || $month === '') {
+        return ['total_paid' => 0.0, 'last_pay_date' => ''];
+    }
+
+    $month_esc = mysqli_real_escape_string($con, $month);
+    $sql = "SELECT COALESCE(SUM(dbt_amount), 0) AS total_paid, MAX(txn_date) AS last_pay_date
+            FROM salary_txn
+            WHERE emp_id = '$emp_id'
+              AND branch_id = '$branch_id'
+              AND status = 'ACTIVE'
+              AND dbt_amount > 0
+              AND description LIKE '%$month_esc%'";
+    $res = direct_sql($sql, 'get', false);
+    if (($res['status'] ?? '') === 'success' && !empty($res['data'])) {
+        return [
+            'total_paid' => floatval($res['data'][0]['total_paid'] ?? 0),
+            'last_pay_date' => (string) ($res['data'][0]['last_pay_date'] ?? '')
+        ];
+    }
+    return ['total_paid' => 0.0, 'last_pay_date' => ''];
+}
+
+/**
+ * Check whether the current user is allowed to enter/edit marks.
+ */
+function teacher_can_enter_marks() {
+    $user_type = strtoupper(trim((string)($_SESSION['user_type'] ?? '')));
+    if (in_array($user_type, ['ADMIN', 'DEV', 'DBA'], true)) {
+        return true;
+    }
+    if ($user_type === 'TEACHER') {
+        $emp = get_teacher_employee();
+        return strtoupper(trim((string)($emp['marks_entry'] ?? 'NO'))) === 'YES';
+    }
+    $emp_code = strtoupper(remove_space($_SESSION['user_name'] ?? ''));
+    if ($emp_code === '') {
+        return false;
+    }
+    $val = get_data('employee', $emp_code, 'marks_entry', 'emp_code')['data'] ?? 'NO';
+    return strtoupper(trim((string)$val)) === 'YES';
+}
+
 ?>

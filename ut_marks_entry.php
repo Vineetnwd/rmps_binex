@@ -11,6 +11,17 @@ if (isset($_REQUEST['subject']))
 if (isset($_REQUEST['ut_number']))
     $ut_number = $_REQUEST['ut_number'];
 
+if (function_exists('teacher_can_enter_marks')) {
+    $can_edit = teacher_can_enter_marks() ? 'YES' : 'NO';
+} elseif (in_array(strtoupper($user_type ?? ''), ['ADMIN', 'DEV', 'DBA'], true)) {
+    $can_edit = 'YES';
+} elseif (strtoupper($user_type ?? '') === 'TEACHER') {
+    $emp_perm = get_teacher_employee();
+    $can_edit = (strtoupper(trim((string)($emp_perm['marks_entry'] ?? 'NO'))) === 'YES') ? 'YES' : 'NO';
+} else {
+    $can_edit = 'NO';
+}
+
 // Fetch assigned classes/sections for Teachers
 if ($user_type == 'TEACHER') {
     $emp = get_teacher_employee();
@@ -71,7 +82,11 @@ if ($ut_number) {
             <div class="box-header with-border">
                 <h3 class="box-title">Select Class & Test</h3>
                 <div class="box-tools pull-right">
-                    <span class="text-primary font-weight-bold">Unit Test Marks Entry Grid</span>
+                    <?php if ($can_edit == 'YES') { ?>
+                        <span class="label label-success" style="font-size: 12px; padding: 5px 10px;">Marks Editable</span>
+                    <?php } else { ?>
+                        <span class="label label-warning" style="font-size: 12px; padding: 5px 10px;">View Only Mode</span>
+                    <?php } ?>
                 </div>
             </div>
             <div class="box-body">
@@ -211,7 +226,8 @@ if ($ut_number) {
                                                      // Check if this column is the selected UT test to highlight it
                                                      $highlight_style = ($ut_num == $ut_number) ? "border: 2px solid #3b82f6; background-color: #eff6ff;" : "border: 1px solid #cbd5e1;";
 
-                                                     echo "<input type='number' class='form-control form-control-premium marks-input mx-auto text-center' data-ut-id='{$ut_id}' data-student-id='{$student['id']}' value='{$mark_val}' placeholder='-' min='0' max='{$max_m}' step='0.5' style='width: 55px; padding: 4px; font-size: 12px; border-radius: 6px; {$highlight_style} height: 32px;'>";
+                                                     $readonly_attr = ($can_edit !== 'YES') ? "disabled" : "";
+                                                     echo "<input type='number' class='form-control form-control-premium marks-input mx-auto text-center' data-ut-id='{$ut_id}' data-student-id='{$student['id']}' value='{$mark_val}' placeholder='-' min='0' max='{$max_m}' step='0.5' style='width: 55px; padding: 4px; font-size: 12px; border-radius: 6px; {$highlight_style} height: 32px;' {$readonly_attr}>";
                                                 } else {
                                                      // This subject is not scheduled for this class in this UT
                                                      echo "<span class='text-muted' style='font-size: 11px;' title='Not scheduled for this class'>-</span>";

@@ -12,7 +12,6 @@ if (isset($_GET['task'])) {
 	$user_id = $_SESSION['user_id'];
 	if ($_SESSION['user_name'] == 'guest') {
 		if ($task == 'verify_login' or $task == 'logout') {
-
 		} else {
 			$res['msg'] = 'Sorry ! Dont Have permission';
 			$res['status'] = 'error';
@@ -136,13 +135,13 @@ if (isset($_GET['task'])) {
 			} else {
 				$_SESSION['msg'] = "Successfully! Invoice is cancelled";
 				update_data('invoice', $post, $inv_id);
-				$get_item = get_all('distribute_item', '*', array('student_id' => $stu_id, 'inv_id' => $inv_id));
+				$get_item =  get_all('distribute_item', '*', array('student_id' => $stu_id, 'inv_id' => $inv_id));
 				if ($get_item['count'] > 0) {
 					foreach ($get_item['data'] as $item) {
 						$item_id = $item['item_id'];
 						$cur_stock = get_data('inventory_item', $item_id, 'current_stock')['data'];
 						$distribute_stock = $item['qty'];
-						$update_stock['current_stock'] = $cur_stock + $distribute_stock;
+						$update_stock['current_stock'] = $cur_stock  + $distribute_stock;
 						update_data('inventory_item', $update_stock, $item_id);
 					}
 				}
@@ -188,11 +187,11 @@ if (isset($_GET['task'])) {
 		case "restore": // Delete Any Data From Table 
 			extract($_POST);
 			if ($_SESSION['user_type'] == 'ADMIN' or $_SESSION['user_type'] == 'DEV') {
-				$rdata = get_data('rbin', $id);
+				$rdata  = get_data('rbin', $id);
 				if ($rdata['count'] > 0) {
 					$arrdata = json_decode($rdata['data']);
 
-					$idata = insert_data($arrdata['table_name'], $arrdata['deleted_name']);
+					$idata  = insert_data($arrdata['table_name'], $arrdata['deleted_name']);
 					if ($idata['id'] != 0) {
 						$res = update_data('rbin', $id, array('status' => 'restored'));
 					}
@@ -333,7 +332,7 @@ if (isset($_GET['task'])) {
 				$res['url'] = 'add_item';
 			}
 			echo json_encode($res);
-			$notice = "Account Head Added by {$_SESSION['user_name']}";
+			$notice  = "Account Head Added by {$_SESSION['user_name']}";
 			break;
 
 		case "update_vendor":
@@ -436,7 +435,7 @@ if (isset($_GET['task'])) {
 					$res['url'] = "distribute_item";
 					$pre_dues = get_data('invoice', $student_id, 'dues')['data'];
 					$cur_dues = $pre_dues + $dues;
-					$dres = update_data('student', ['item_dues' => $cur_dues], $student_id);
+					$dres  = update_data('student', ['item_dues' => $cur_dues], $student_id);
 					if ($dres['status'] == 'success') {
 						$link = encode("student_id=$student_id&inv_id={$_SESSION['inv_id']}");
 					}
@@ -456,13 +455,13 @@ if (isset($_GET['task'])) {
 			} else {
 				$_SESSION['msg'] = "Successfully! Invoice is cancelled";
 				update_data('invoice', $post, $inv_id);
-				$get_item = get_all('distribute_item', '*', array('student_id' => $stu_id, 'inv_id' => $inv_id));
+				$get_item =  get_all('distribute_item', '*', array('student_id' => $stu_id, 'inv_id' => $inv_id));
 				if ($get_item['count'] > 0) {
 					foreach ($get_item['data'] as $item) {
 						$item_id = $item['item_id'];
 						$cur_stock = get_data('inventory_item', $item_id, 'current_stock')['data'];
 						$distribute_stock = $item['qty'];
-						$update_stock['current_stock'] = $cur_stock + $distribute_stock;
+						$update_stock['current_stock'] = $cur_stock  + $distribute_stock;
 						update_data('inventory_item', $update_stock, $item_id);
 					}
 				}
@@ -480,13 +479,13 @@ if (isset($_GET['task'])) {
 			} else {
 				$_SESSION['msg'] = "Successfully! Entry is cancelled";
 				update_data('purchase_item', $post, $id);
-				$get_item = get_all('purchase_item', '*', array('id' => $id));
+				$get_item =  get_all('purchase_item', '*', array('id' => $id));
 				if ($get_item['count'] > 0) {
 					foreach ($get_item['data'] as $item) {
 						$item_id = $item['name'];
 						$cur_stock = get_data('inventory_item', $item_id, 'current_stock')['data'];
 						$distribute_stock = $item['quantity'];
-						$update_stock['current_stock'] = $cur_stock - $distribute_stock;
+						$update_stock['current_stock'] = $cur_stock  - $distribute_stock;
 						update_data('inventory_item', $update_stock, $item_id);
 					}
 				}
@@ -506,7 +505,7 @@ if (isset($_GET['task'])) {
 			}
 			echo $stu_list;
 			break;
-		case "bulk_wa":
+		case  "bulk_wa":
 			$class = $_POST['student_class'];
 			$mobiles = get_student_mobile($class);
 
@@ -542,7 +541,7 @@ if (isset($_GET['task'])) {
 			$bdata = array('status' => $data_status);
 			$res2 = update_data('center_details', $bdata, $id, 'center_code');
 			$res = update_data('user', $bdata, $id, 'user_name');
-			$res['msg'] = 'User and Center ' . $data_status . ' Successfully';
+			$res['msg']  = 'User and Center ' . $data_status . ' Successfully';
 			$res['url'] = 'show_user';
 			echo json_encode($res);
 			break;
@@ -605,7 +604,7 @@ if (isset($_GET['task'])) {
 			break;
 
 		case "forget_password":
-			$user_name = $_POST['user_name'];
+			$user_name  = $_POST['user_name'];
 			$sql = "select * from user where user_name ='$user_name' and status not in ('AUTO','DELETED')";
 			$res = direct_sql($sql);
 			//print_r($res);
@@ -633,7 +632,7 @@ if (isset($_GET['task'])) {
 			echo json_encode($data);
 			break;
 
-		case "get_dist":
+		case  "get_dist":
 			$state_code = $_GET['state_code'];
 			$res = fetch_all('district', '*', array('state_code' => $state_code), ['sort' => 'name']);
 			foreach ($res['data'] as $data) {
@@ -642,7 +641,7 @@ if (isset($_GET['task'])) {
 			}
 			break;
 
-		case "get_account":
+		case  "get_account":
 			$account_type = $_REQUEST['account_type'];
 			$res = get_all('account_head', '*', array('account_type' => $account_type, 'status' => 'ACTIVE'));
 			print_r($account_type);
@@ -685,7 +684,7 @@ if (isset($_GET['task'])) {
 			$res = update_data('student', $_POST, $_POST['id']);
 			//$res['url'] ='add_student?link='.encode('student_name='.$student_name.'&id='.$id);
 
-			$stu_new = array('student_id' => $_POST['id'], 'student_admission' => $_POST['student_admission']);
+			$stu_new  = array('student_id' => $_POST['id'], 'student_admission' => $_POST['student_admission']);
 			$findstudent = get_data('student_fee', $id, null, 'student_id');
 			//print_r($findstudent);
 			if ($findstudent['count'] == 0) {
@@ -717,7 +716,7 @@ if (isset($_GET['task'])) {
 			unset($_POST['app_no']);
 			$res = update_data('student', $_POST, $_POST['id']);
 
-			$stu_new = array('student_id' => $_POST['id'], 'student_admission' => $_POST['student_admission']);
+			$stu_new  = array('student_id' => $_POST['id'], 'student_admission' => $_POST['student_admission']);
 			$findstudent = get_data('student_fee', $id, null, 'student_id');
 			if ($findstudent['count'] == 0) {
 				if ($base_dues <> 0) {
@@ -746,7 +745,7 @@ if (isset($_GET['task'])) {
 			$res = update_data('student', $_POST, $_POST['id']);
 			//$res['url'] ='add_student?link='.encode('student_name='.$student_name.'&id='.$id);
 
-			$stu_new = array('student_id' => $_POST['id'], 'student_admission' => $_POST['student_admission']);
+			$stu_new  = array('student_id' => $_POST['id'], 'student_admission' => $_POST['student_admission']);
 			$findstudent = get_data('student_fee', $id, null, 'student_id');
 			//print_r($findstudent);
 			if ($findstudent['count'] == 0) {
@@ -871,52 +870,52 @@ if (isset($_GET['task'])) {
 			break;
 
 		// 		case "pay_fee":
-// 			extract($_POST);
-// 			unset($_POST['send_sms']);
+		// 			extract($_POST);
+		// 			unset($_POST['send_sms']);
 
 		// 			if($prev_session_dues >0)
-// 			{
-// 			  $new_prev_session_dues =  $prev_session_dues -$paid_amount;
-// 			  $_POST['current_dues'] = sprintf("%.2f", $new_prev_session_dues);
-// 			  //$_POST['previous_dues'] =$prev_session_dues;
-// 			  $res = insert_data('receipt', $_POST);
-// 			  $old_value = get_data('student_fee', $student_id, 'other_month', 'student_id')['data'];
+		// 			{
+		// 			  $new_prev_session_dues =  $prev_session_dues -$paid_amount;
+		// 			  $_POST['current_dues'] = sprintf("%.2f", $new_prev_session_dues);
+		// 			  //$_POST['previous_dues'] =$prev_session_dues;
+		// 			  $res = insert_data('receipt', $_POST);
+		// 			  $old_value = get_data('student_fee', $student_id, 'other_month', 'student_id')['data'];
 
 		//     		  $rid = ($old_value != null ) ? $old_value.$res['id']:$res['id'] ; 
 
 		//     		  $res2 = update_data('student_fee', array('other_month' => $rid, 'prev_session_dues' => $new_prev_session_dues), $student_id, 'student_id');
-// 			}
-// 			else{
-//     			$current_dues = $total - $paid_amount;
-//     			$student = get_data('student', $student_id)['data'];
-//     			$student_name = $student['student_name'];
-//     			$student_mobile = $student['student_mobile'];
-//     			$_POST['current_dues'] = $current_dues = sprintf("%.2f", $current_dues);
-//     			$res = insert_data('receipt', $_POST);
+		// 			}
+		// 			else{
+		//     			$current_dues = $total - $paid_amount;
+		//     			$student = get_data('student', $student_id)['data'];
+		//     			$student_name = $student['student_name'];
+		//     			$student_mobile = $student['student_mobile'];
+		//     			$_POST['current_dues'] = $current_dues = sprintf("%.2f", $current_dues);
+		//     			$res = insert_data('receipt', $_POST);
 
 		//     			if ($res['status'] == 'success') {
-//     				$rid = $res['id'];
-//     				foreach (explode(',', $paid_month) as $month) {
-//     					$old_value = get_data('student_fee', $student_id, $month, 'student_id')['data'];
-//     					if ($old_value != null and $month == 'other_month') {
-//     						$rid = $old_value . "," . $rid;
-//     					}
-//     					$res2 = update_data('student_fee', array($month => $rid, 'current_dues' => $current_dues), $student_id, 'student_id');
-//     				}
-//     				$res2 = update_data('student', array('allow_discount' => 'NO'), $student_id);
-//     			}
-//         	}
-// 			$receipt_size = get_data('branch_list',$_SESSION['branch_id'],'receipt_size')['data'];
-// 			$receipt_page = ($receipt_size==2)?'receipt2':'receipt';
-// 			$res['url'] = $receipt_page.'?receipt_id=' . $res['id'];
-// 			if ($send_sms == 'yes') {
+		//     				$rid = $res['id'];
+		//     				foreach (explode(',', $paid_month) as $month) {
+		//     					$old_value = get_data('student_fee', $student_id, $month, 'student_id')['data'];
+		//     					if ($old_value != null and $month == 'other_month') {
+		//     						$rid = $old_value . "," . $rid;
+		//     					}
+		//     					$res2 = update_data('student_fee', array($month => $rid, 'current_dues' => $current_dues), $student_id, 'student_id');
+		//     				}
+		//     				$res2 = update_data('student', array('allow_discount' => 'NO'), $student_id);
+		//     			}
+		//         	}
+		// 			$receipt_size = get_data('branch_list',$_SESSION['branch_id'],'receipt_size')['data'];
+		// 			$receipt_page = ($receipt_size==2)?'receipt2':'receipt';
+		// 			$res['url'] = $receipt_page.'?receipt_id=' . $res['id'];
+		// 			if ($send_sms == 'yes') {
 
 		// 				$sms = "Dear $student_name \nRs. $paid_amount received successfully against $paid_month Your current due is $current_dues. \nRegards $inst_name OFFAPP";
-// 				$te_id = '1207166936512475761';
-// 				//send_sms($student_mobile, $sms);
-// 			}
-// 			echo json_encode($res);
-// 			break;
+		// 				$te_id = '1207166936512475761';
+		// 				//send_sms($student_mobile, $sms);
+		// 			}
+		// 			echo json_encode($res);
+		// 			break;
 
 
 		case "pay_fee":
@@ -948,11 +947,9 @@ if (isset($_GET['task'])) {
 					$te_id = '1207166936512475761';
 					//send_sms($student_mobile, $sms);
 				}
-
 			} else {
 				$res['status'] = 'error';
 				$res['msg'] = 'Invalid user';
-
 			}
 			echo json_encode($res);
 			break;
@@ -1085,7 +1082,7 @@ if (isset($_GET['task'])) {
 				$i = $i + 1;
 			}
 			if ($i > 1) {
-				$cancel_data = array('status' => 'CANCEL', 'cancel_by' => $user_id, 'cancel_at' => $cancel_at, 'cancel_remarks' => $cancel_remarks);
+				$cancel_data  = array('status' => 'CANCEL', 'cancel_by' => $user_id, 'cancel_at' => $cancel_at, 'cancel_remarks' => $cancel_remarks);
 				$res2 = update_data('receipt', $cancel_data, $rid);
 				if ($res2['status'] == 'success') {
 					$res2['msg'] = "Receipt No. $rid Cancelled Successfully";
@@ -1101,7 +1098,7 @@ if (isset($_GET['task'])) {
 			$cancel_remarks = $_POST['cancel_remarks'];
 			$cancel_at = date('Y-m-d h:i:s');
 
-			$cancel_data = array('status' => 'CANCEL', 'cancel_by' => $user_id, 'cancel_at' => $cancel_at, 'cancel_remarks' => $cancel_remarks);
+			$cancel_data  = array('status' => 'CANCEL', 'cancel_by' => $user_id, 'cancel_at' => $cancel_at, 'cancel_remarks' => $cancel_remarks);
 			$res = update_data('account_txn', $cancel_data, $txn_id);
 			if ($res['status'] == 'success') {
 				$res['msg'] = "Txn No. $txn_id Cancelled Successfully";
@@ -1111,10 +1108,40 @@ if (isset($_GET['task'])) {
 
 
 		case "update_area":
-			extract($_POST);
-			$_POST['status'] = 'ACTIVE';
-			$res = update_data('transport_area', $_POST, $id);
-			$res['url'] = 'add_area';
+			$id = mysqli_real_escape_string($con, trim((string)($_POST['id'] ?? '')));
+			$area_name = mysqli_real_escape_string($con, trim((string)($_POST['area_name'] ?? '')));
+			$area_fee = trim((string)($_POST['area_fee'] ?? ''));
+			$branch_id = intval($_SESSION['branch_id'] ?? 1);
+
+			$cols = [
+				"area_name = '$area_name'",
+				"status = 'ACTIVE'",
+				"updated_at = '$current_date_time'",
+				"updated_by = '$user_id'"
+			];
+			if ($area_fee !== '') {
+				$area_fee_esc = mysqli_real_escape_string($con, $area_fee);
+				$cols[] = "area_fee = '$area_fee_esc'";
+			}
+
+			$sql = "UPDATE transport_area SET " . implode(', ', $cols) . " WHERE id = '$id' AND branch_id = '$branch_id'";
+			$q = mysqli_query($con, $sql);
+			$num = $q ? mysqli_affected_rows($con) : 0;
+			if ($num > 0) {
+				$res = [
+					'id' => $id,
+					'status' => 'success',
+					'msg' => $num . " Record Updated Successfully",
+					'url' => 'add_area'
+				];
+			} else {
+				$res = [
+					'id' => $id,
+					'status' => 'error',
+					'msg' => "Sorry ! No Update Found" . mysqli_error($con),
+					'url' => 'add_area'
+				];
+			}
 			echo json_encode($res);
 			break;
 
@@ -1230,14 +1257,14 @@ if (isset($_GET['task'])) {
 			break;
 
 		// 		case "select_subject":
-// 			extract($_POST);
-// 			$scls = xss_clean($class_name);
-// 			$sql = "select * from subject where find_in_set('$scls',student_class) and subject_type='Scholastic'";
-// 			$sub = direct_sql($sql);
-// 			foreach ($sub['data'] as $sub) {
-// 				echo "<option value='" . $sub['id'] . "'>" . $sub['subject_name'] . "</option>";
-// 			}
-// 			break;
+		// 			extract($_POST);
+		// 			$scls = xss_clean($class_name);
+		// 			$sql = "select * from subject where find_in_set('$scls',student_class) and subject_type='Scholastic'";
+		// 			$sub = direct_sql($sql);
+		// 			foreach ($sub['data'] as $sub) {
+		// 				echo "<option value='" . $sub['id'] . "'>" . $sub['subject_name'] . "</option>";
+		// 			}
+		// 			break;
 
 		case "select_subject":
 			extract($_POST);
@@ -1305,7 +1332,7 @@ if (isset($_GET['task'])) {
 				$nb = $subject . "_nb";
 				$adata = array('student_admission' => $student_admission, 'student_id' => $student_id, 'exam_id' => $exam_name, 'session_year' => $session_year);
 
-				$idata = insert_data('exam', $adata);
+				$idata  = insert_data('exam', $adata);
 
 				$data = array($se => $_POST[$se][$i], $mo => $_POST[$mo][$i], $nb => $_POST[$nb][$i], 'student_id' => $_POST['student_id'][$i], 'status' => 'updated');
 				$where = array('student_admission' => $student_admission, 'exam_id' => $exam_name);
@@ -1426,8 +1453,8 @@ if (isset($_GET['task'])) {
 
 			if ($width > $maxWidth || $height > $maxHeight) {
 				$scale = min($maxWidth / $width, $maxHeight / $height);
-				$newWidth = (int) ($width * $scale);
-				$newHeight = (int) ($height * $scale);
+				$newWidth = (int)($width * $scale);
+				$newHeight = (int)($height * $scale);
 
 				$resizedImage = imagecreatetruecolor($newWidth, $newHeight);
 				imagecopyresampled($resizedImage, $sourceImage, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
@@ -1529,7 +1556,7 @@ if (isset($_GET['task'])) {
 
 		case "issue_book":
 			extract($_POST);
-			$_POST['issue_date'] = $today = date('Y-m-d');
+			$_POST['issue_date'] = $today =  date('Y-m-d');
 			$_POST['issue_by'] = $user_id;
 			$_POST['status'] = 'ISSUED';
 			$_POST['valid_till'] = date("Y-m-d", strtotime($today . " +$max_day_allow day"));
@@ -1574,30 +1601,30 @@ if (isset($_GET['task'])) {
 			break;
 
 		// 		case "update_admit_card":
-// 			extract($_POST);
-// 			//print_r($_POST);
-// 			$ct = count($subject_id);
-// 			for ($i = 0; $i < $ct; $i++) {
+		// 			extract($_POST);
+		// 			//print_r($_POST);
+		// 			$ct = count($subject_id);
+		// 			for ($i = 0; $i < $ct; $i++) {
 
 		// 				$find = get_all('admit_card', '*', array('exam_id' => $exam_id, 'student_class' => $student_class, 'subject_id' => $subject_id[$i]));
 
 		// 				$data['exam_id'] = $exam_id;
-// 				$data['student_class'] = $student_class;
-// 				$data['subject_id'] = $subject_id[$i];
-// 				$data['exam_date'] = $exam_date[$i];
-// 				$data['start_time'] = $start_time[$i];
-// 				$data['end_time'] = $end_time[$i];
-// 				$data['sitting_name'] = $sitting_name[$i];
+		// 				$data['student_class'] = $student_class;
+		// 				$data['subject_id'] = $subject_id[$i];
+		// 				$data['exam_date'] = $exam_date[$i];
+		// 				$data['start_time'] = $start_time[$i];
+		// 				$data['end_time'] = $end_time[$i];
+		// 				$data['sitting_name'] = $sitting_name[$i];
 
 		// 				if ($find['count'] == 0) {
-// 					$res = insert_data('admit_card', $data);
-// 				} else {
-// 					$res = update_multi_data('admit_card', $data, array('exam_id' => $exam_id, 'student_class' => $student_class, 'subject_id' => $subject_id[$i]));
-// 				}
-// 			}
-// 			$res['url'] = "admit_card?student_class=$student_class&exam_id=$exam_id";
-// 			echo json_encode($res);
-// 			break;
+		// 					$res = insert_data('admit_card', $data);
+		// 				} else {
+		// 					$res = update_multi_data('admit_card', $data, array('exam_id' => $exam_id, 'student_class' => $student_class, 'subject_id' => $subject_id[$i]));
+		// 				}
+		// 			}
+		// 			$res['url'] = "admit_card?student_class=$student_class&exam_id=$exam_id";
+		// 			echo json_encode($res);
+		// 			break;
 
 		// case "update_admit_card":
 		//     extract($_POST);
@@ -1656,14 +1683,14 @@ if (isset($_GET['task'])) {
 			mysqli_query($con, $query);
 			if (!empty($subject_name)) {
 				for ($i = 0; $i < count($subject_name); $i++) {
-					$sub_id = trim($subject_id[$i] ?? '');
+					$sub_id   = trim($subject_id[$i] ?? '');
 					$sub_name = trim($subject_name[$i]);
 					if ($sub_name == '') {
 						continue;
 					}
-					$exam_date1 = $exam_date[$i] ?? '';
-					$start_time1 = $start_time[$i] ?? '';
-					$end_time1 = $end_time[$i] ?? '';
+					$exam_date1    = $exam_date[$i] ?? '';
+					$start_time1   = $start_time[$i] ?? '';
+					$end_time1     = $end_time[$i] ?? '';
 					$sitting_name1 = $sitting_name[$i] ?? '';
 					if ($sub_id == '') {
 						$sub_id = 'NULL';
@@ -1696,7 +1723,7 @@ if (isset($_GET['task'])) {
 			$cancel_remarks = $_POST['cancel_remarks'];
 			$cancel_at = date('Y-m-d h:i:s');
 
-			$cancel_data = array('status' => 'CANCEL', 'cancel_by' => $user_id, 'cancel_at' => $cancel_at, 'cancel_remarks' => $cancel_remarks);
+			$cancel_data  = array('status' => 'CANCEL', 'cancel_by' => $user_id, 'cancel_at' => $cancel_at, 'cancel_remarks' => $cancel_remarks);
 			$res = update_data('admin_txn', $cancel_data, $txn_id);
 			if ($res['status'] == 'success') {
 				$res['msg'] = "Txn No. $txn_id Cancelled Successfully";
@@ -1793,7 +1820,7 @@ if (isset($_GET['task'])) {
 			if ($search['count'] > 0) {
 				$res = update_multi_data('tabulation', [$col_name => $value, 'student_id' => $student_id], $where);
 			} else {
-				$res = insert_data('tabulation', ['student_id' => $student_id, 'subject' => $subject, 'student_admission' => $student_admission, 'term' => $term, $col_name => $value, 'branch_id' => $_SESSION['branch_id']]);
+				$res = insert_data('tabulation', ['student_id' => $student_id, 'subject' => $subject, 'student_admission' => $student_admission, 'term' => $term,  $col_name => $value, 'branch_id' => $_SESSION['branch_id']]);
 			}
 			echo json_encode($res);
 			break;
@@ -1801,7 +1828,7 @@ if (isset($_GET['task'])) {
 		case "update_branch":
 			extract($_POST);
 			unset($_POST['isedit']);
-			$res = update_data('branch_list', $_POST, $id);
+			$res  = update_data('branch_list', $_POST, $id);
 			$classes = $_POST['class_list'];
 			$cls_arr = explode(",", $classes);
 			foreach ($cls_arr as $class) {
@@ -2009,27 +2036,142 @@ if (isset($_GET['task'])) {
 			unset($_POST['example1_length']);
 			unset($_POST['isedit']);
 			unset($_POST['id']);
-			for ($i = 0; $i < count($_POST['emp_id']); $i++) {
+			$emp_ids = $_POST['emp_id'] ?? [];
+			$month = trim((string)($_POST['month'] ?? ''));
+			$req_branch_id = $_POST['branch_id'] ?? $_SESSION['branch_id'];
+
+			$salary_cols = [];
+			$col_res = mysqli_query($con, "SHOW COLUMNS FROM salary");
+			if ($col_res) {
+				while ($col_row = mysqli_fetch_assoc($col_res)) {
+					$salary_cols[$col_row['Field']] = true;
+				}
+			}
+
+			for ($i = 0; $i < count($emp_ids); $i++) {
+				$emp_id = $emp_ids[$i];
+				$search = get_all('salary', '*', ['month' => $month, 'emp_id' => $emp_id, 'branch_id' => $req_branch_id]);
+				$txn_summary = get_salary_month_payment_summary($emp_id, $month, $req_branch_id);
+				$existing_status = strtoupper(trim((string)($search['data'][0]['payment_status'] ?? '')));
+				$existing_pdate = $search['data'][0]['payment_date'] ?? '';
+				$has_pay_date = (!empty($existing_pdate) && $existing_pdate !== '0000-00-00') || !empty($txn_summary['last_pay_date']);
+				if ($search['count'] > 0 && ($existing_status === 'PAID' || $existing_status === 'PARTIAL' || $has_pay_date || $txn_summary['total_paid'] > 0)) {
+					continue;
+				}
+
 				$data = [
-					'month' => $_POST['month'],
-					'branch_id' => $_POST['branch_id'],
-					'basic_salary' => $_POST['salary'][$i],
-					'total_present' => $_POST['total_present'][$i],
-					'total_absent' => $_POST['total_absent'][$i],
-					'total_leave' => $_POST['total_leave'][$i],
-					'payable_amount' => $_POST['payable_amount'][$i],
-					'total_present' => $_POST['total_present'][$i],
-					'emp_id' => $_POST['emp_id'][$i],
+					'month' => $month,
+					'branch_id' => $req_branch_id,
+					'basic_salary' => $_POST['salary'][$i] ?? 0,
+					'total_present' => $_POST['total_present'][$i] ?? 0,
+					'total_absent' => $_POST['total_absent'][$i] ?? 0,
+					'total_leave' => $_POST['total_leave'][$i] ?? 0,
+					'payable_amount' => $_POST['payable_amount'][$i] ?? 0,
+					'emp_id' => $emp_id,
+					'status' => 'ACTIVE'
 				];
-				$search = get_all('salary', '*', ['month' => $_POST['month'], 'emp_id' => $_POST['emp_id'][$i], 'branch_id' => $_POST['branch_id']]);
+				if (isset($salary_cols['payment_status'])) {
+					$data['payment_status'] = 'UNPAID';
+				}
+
 				if ($search['count'] == 0) {
 					$res = insert_data('salary', $data);
 				} else {
 					$res = update_data('salary', $data, $search['data'][0]['id']);
 				}
 			}
-			$res['url'] = 'add_salary';
+			$res['status'] = 'success';
+			$res['msg'] = 'Salary Generated Successfully';
+			$res['url'] = 'pay_salary' . ($month !== '' ? '?att_month=' . urlencode($month) : '');
 			echo json_encode($res);
+			break;
+
+		case "pay_salary":
+			$ids = $_POST['id'] ?? [];
+			if (!is_array($ids) || count($ids) === 0) {
+				echo json_encode([
+					'status' => 'error',
+					'msg' => 'No salary records found to save.'
+				]);
+				break;
+			}
+
+			$salary_cols = [];
+			$col_res = mysqli_query($con, "SHOW COLUMNS FROM salary");
+			if ($col_res) {
+				while ($col_row = mysqli_fetch_assoc($col_res)) {
+					$salary_cols[$col_row['Field']] = true;
+				}
+			}
+
+			$updated_count = 0;
+			$pay_date = date('Y-m-d');
+			for ($i = 0; $i < count($ids); $i++) {
+				$sal_id = trim((string)($ids[$i] ?? ''));
+				if ($sal_id === '') {
+					continue;
+				}
+				$emp_id = trim((string)($_POST['emp_id'][$i] ?? ''));
+				$paid_amount = floatval($_POST['paid_amount'][$i] ?? 0);
+				$balance = floatval($_POST['balance'][$i] ?? 0);
+				$new_balance = $balance - $paid_amount;
+
+				$payment_status = 'UNPAID';
+				if ($paid_amount > 0) {
+					$payment_status = ($new_balance <= 0) ? 'PAID' : 'PARTIAL';
+				}
+
+				$existing_sal = get_data('salary', $sal_id)['data'] ?? [];
+				$prev_status = strtoupper(trim((string)($existing_sal['payment_status'] ?? '')));
+				$total_paid_for_month = ($prev_status === 'PARTIAL' || $prev_status === 'PAID')
+					? floatval($existing_sal['paid_amount'] ?? 0) + $paid_amount
+					: $paid_amount;
+
+				$sal_data = [
+					'status' => 'ACTIVE'
+				];
+				if (isset($salary_cols['payable_amount'])) {
+					$sal_data['payable_amount'] = (string)$new_balance;
+				}
+				if (isset($salary_cols['paid_amount'])) {
+					$sal_data['paid_amount'] = (string)$total_paid_for_month;
+				}
+				if (isset($salary_cols['payment_date'])) {
+					$sal_data['payment_date'] = $pay_date;
+				}
+				if (isset($salary_cols['payment_status'])) {
+					$sal_data['payment_status'] = $payment_status;
+				}
+				$sal_res = update_data('salary', $sal_data, $sal_id);
+				if (($sal_res['status'] ?? '') === 'success') {
+					$updated_count++;
+				}
+
+				if ($emp_id !== '') {
+					update_data('employee', ['balance' => (string)$new_balance], $emp_id);
+
+					if ($paid_amount > 0) {
+						$sal_month = trim((string)($_POST['month'][$i] ?? ''));
+						insert_data('salary_txn', [
+							'emp_id' => $emp_id,
+							'txn_date' => $pay_date,
+							'cdt_amount' => 0,
+							'dbt_amount' => $paid_amount,
+							'balance' => $new_balance,
+							'description' => 'Salary paid' . ($sal_month !== '' ? ' for ' . $sal_month : ''),
+							'status' => 'ACTIVE'
+						]);
+					}
+				}
+			}
+
+			$sel_month = $_POST['month'][0] ?? '';
+			$redirect_url = 'pay_salary' . ($sel_month !== '' ? '?att_month=' . urlencode($sel_month) : '');
+			echo json_encode([
+				'status' => $updated_count > 0 ? 'success' : 'error',
+				'msg' => $updated_count > 0 ? 'Salary Paid Successfully' : 'No salary records updated.',
+				'url' => $redirect_url
+			]);
 			break;
 
 		case "update_home_work":
@@ -2043,8 +2185,8 @@ if (isset($_GET['task'])) {
 
 		case "update_scholorship":
 			$_POST = json_decode(file_get_contents('php://input'), true);
-			$_POST['branch_id'] = isset($_SESSION['branch_id']) ?? '1';
-			$_POST['otp'] = $otp = rand(100000, 999999);
+			$_POST['branch_id'] =  isset($_SESSION['branch_id']) ?? '1';
+			$_POST['otp'] = $otp  = rand(100000, 999999);
 			$_POST['app_no'] = $app_no = date('ymdhis') . rand(100, 999);
 			extract($_POST);
 			//print_r($_POST);
@@ -2055,7 +2197,7 @@ if (isset($_GET['task'])) {
 				$res = insert_data('scholorship', $_POST);
 			}
 			rtf_mail($email, "Thanks $name for Interest in RM Public School - Scholarship Contest ", $message, $name);
-			$res['otp'] = $otp;
+			$res['otp'] =  $otp;
 			$res['app_no'] = $app_no;
 			echo json_encode($res);
 			break;
@@ -2138,7 +2280,7 @@ if (isset($_GET['task'])) {
 		case "update_scholorship_ad":
 			$_POST = array_map('strtoupper', $_POST);
 			$_POST['branch_id'] = '1';
-			$_POST['otp'] = $otp = rand(100000, 999999);
+			$_POST['otp'] = $otp  = rand(100000, 999999);
 			$_POST['app_no'] = $app_no = date('ymdhis') . rand(100, 999);
 			$_POST['status'] = isset($_POST['status']) ? $_POST['status'] : 'ACTIVE';
 			unset($_POST['isedit']);
@@ -2169,7 +2311,7 @@ if (isset($_GET['task'])) {
 
 		case "update_scholor_marks":
 			// 			unset($_POST['isedit']);
-// 			unset($_POST['id']);
+			// 			unset($_POST['id']);
 			$res = update_data('scholorship', $_POST, $_POST['id']);
 			$res['url'] = 'scholor_marks';
 			echo json_encode($res);
@@ -2290,7 +2432,7 @@ if (isset($_GET['task'])) {
 			if ($search['count'] > 0) {
 				$res = update_multi_data('attendance', [$col_name => $value, 'student_admission' => $student_admission, 'student_id' => $student_id], $where);
 			} else {
-				$res = insert_data('attendance', ['student_id' => $student_id, 'student_admission' => $student_admission, 'term' => $term, $col_name => $value]);
+				$res = insert_data('attendance', ['student_id' => $student_id, 'student_admission' => $student_admission, 'term' => $term,  $col_name => $value]);
 			}
 			echo json_encode($res);
 			break;
@@ -2320,6 +2462,10 @@ if (isset($_GET['task'])) {
 			break;
 
 		case "save_ut_marks":
+			if (!teacher_can_enter_marks()) {
+				echo json_encode(['status' => 'error', 'msg' => 'Marks entry is disabled for your account. Please contact Admin.']);
+				break;
+			}
 			extract($_POST);
 			$check = get_all('ut_marks', '*', ['ut_id' => $ut_id, 'student_id' => $student_id]);
 			if ($check['count'] > 0) {
@@ -2677,37 +2823,37 @@ if (isset($_GET['task'])) {
 			break;
 
 		// 		case "clear_timetable_period":
-// 			extract($_POST);
-// 			// Expects: student_class, student_section, day, period, timetable_id (optional)
-// 			$branch_id = $_SESSION['branch_id'] ?? 1;
-// 			$user_type = $_SESSION['user_type'] ?? '';
-// 			$timetable_id = $_POST['timetable_id'] ?? '';
+		// 			extract($_POST);
+		// 			// Expects: student_class, student_section, day, period, timetable_id (optional)
+		// 			$branch_id = $_SESSION['branch_id'] ?? 1;
+		// 			$user_type = $_SESSION['user_type'] ?? '';
+		// 			$timetable_id = $_POST['timetable_id'] ?? '';
 
 		// 			if ($user_type == 'TEACHER') {
-// 				$emp = get_teacher_employee();
-// 				$teacher_id = $emp['id'] ?? null;
+		// 				$emp = get_teacher_employee();
+		// 				$teacher_id = $emp['id'] ?? null;
 
 		// 				if (!empty($timetable_id)) {
-// 					$check_q = "SELECT teacher_id FROM timetable WHERE id='$timetable_id' AND branch_id='$branch_id' LIMIT 1";
-// 				} else {
-// 					$check_q = "SELECT teacher_id FROM timetable WHERE student_class='$student_class' AND student_section='$student_section' AND day='$day' AND period='$period' AND branch_id='$branch_id' LIMIT 1";
-// 				}
-// 				$check_res = direct_sql($check_q);
-// 				if ($check_res['count'] > 0 && $check_res['data'][0]['teacher_id'] != $teacher_id) {
-// 					echo json_encode(['status' => 'error', 'msg' => 'You can only clear your own scheduled periods.']);
-// 					break;
-// 				}
-// 			}
+		// 					$check_q = "SELECT teacher_id FROM timetable WHERE id='$timetable_id' AND branch_id='$branch_id' LIMIT 1";
+		// 				} else {
+		// 					$check_q = "SELECT teacher_id FROM timetable WHERE student_class='$student_class' AND student_section='$student_section' AND day='$day' AND period='$period' AND branch_id='$branch_id' LIMIT 1";
+		// 				}
+		// 				$check_res = direct_sql($check_q);
+		// 				if ($check_res['count'] > 0 && $check_res['data'][0]['teacher_id'] != $teacher_id) {
+		// 					echo json_encode(['status' => 'error', 'msg' => 'You can only clear your own scheduled periods.']);
+		// 					break;
+		// 				}
+		// 			}
 
 		// 			if (!empty($timetable_id)) {
-// 				$query = "DELETE FROM timetable WHERE id='$timetable_id' AND branch_id='$branch_id'";
-// 			} else {
-// 				$query = "DELETE FROM timetable WHERE student_class='$student_class' AND student_section='$student_section' AND day='$day' AND period='$period' AND branch_id='$branch_id'";
-// 			}
-// 			$res = direct_sql($query);
+		// 				$query = "DELETE FROM timetable WHERE id='$timetable_id' AND branch_id='$branch_id'";
+		// 			} else {
+		// 				$query = "DELETE FROM timetable WHERE student_class='$student_class' AND student_section='$student_section' AND day='$day' AND period='$period' AND branch_id='$branch_id'";
+		// 			}
+		// 			$res = direct_sql($query);
 
 		// 			echo json_encode(['status' => 'success', 'msg' => 'Period cleared successfully']);
-// 			break;
+		// 			break;
 
 		case "clear_timetable_period":
 			extract($_POST);
@@ -2979,91 +3125,95 @@ if (isset($_GET['task'])) {
 			break;
 
 		// 		case "save_exam_tabulation_marks":
-// 			extract($_POST);
-// 			$user_id = $_SESSION['user_id'];
-// 			$branch_id = get_data('user', $user_id, 'branch_id')['data'] ?? $_SESSION['branch_id'] ?? 1;
+		// 			extract($_POST);
+		// 			$user_id = $_SESSION['user_id'];
+		// 			$branch_id = get_data('user', $user_id, 'branch_id')['data'] ?? $_SESSION['branch_id'] ?? 1;
 
 
 		// 			if (strtoupper($_SESSION['user_type'] ?? '') == 'TEACHER') {
-// 				$emp = get_teacher_employee();
-// 				$teacher_id = $emp['id'] ?? 0;
+		// 				$emp = get_teacher_employee();
+		// 				$teacher_id = $emp['id'] ?? 0;
 
 		// 				// Verify if this teacher is assigned to this subject, class, and section
-// 				$student = get_data('student', $student_id);
-// 				if ($student['count'] > 0) {
-// 					$class = $student['data']['student_class'];
-// 					$section = $student['data']['student_section'];
+		// 				$student = get_data('student', $student_id);
+		// 				if ($student['count'] > 0) {
+		// 					$class = $student['data']['student_class'];
+		// 					$section = $student['data']['student_section'];
 
 		// 					$check_assignment = get_all('teacher_subject', 'id', [
-// 						'teacher_id' => $teacher_id,
-// 						'class_name' => $class,
-// 						'section_name' => $section,
-// 						'subject_name' => $subject,
-// 						'status' => 'ACTIVE',
-// 						'branch_id' => $branch_id
-// 					]);
+		// 						'teacher_id' => $teacher_id,
+		// 						'class_name' => $class,
+		// 						'section_name' => $section,
+		// 						'subject_name' => $subject,
+		// 						'status' => 'ACTIVE',
+		// 						'branch_id' => $branch_id
+		// 					]);
 
 		// 					if ($check_assignment['count'] == 0) {
-// 						echo json_encode(['status' => 'error', 'msg' => 'You do not have permission to enter marks for this subject and class/section.']);
-// 						break;
-// 					}
-// 				} else {
-// 					echo json_encode(['status' => 'error', 'msg' => 'Student not found.']);
-// 					break;
-// 				}
-// 			}
+		// 						echo json_encode(['status' => 'error', 'msg' => 'You do not have permission to enter marks for this subject and class/section.']);
+		// 						break;
+		// 					}
+		// 				} else {
+		// 					echo json_encode(['status' => 'error', 'msg' => 'Student not found.']);
+		// 					break;
+		// 				}
+		// 			}
 
 		// 			// Resolve exam name to infer the term if not present
-// 			$exam_name = get_data('exam_list', $exam_id, 'exam_name')['data'] ?? '';
-// 			$term = '';
-// 			if ($exam_name == 'UNIT TEST 1' || $exam_name == 'UNIT TEST 2') {
-// 				$term = 'TERM 1';
-// 			} elseif ($exam_name == 'UNIT TEST 3' || $exam_name == 'UNIT TEST 4') {
-// 				$term = 'TERM 2';
-// 			} else {
-// 				$term = $exam_name;
-// 			}
+		// 			$exam_name = get_data('exam_list', $exam_id, 'exam_name')['data'] ?? '';
+		// 			$term = '';
+		// 			if ($exam_name == 'UNIT TEST 1' || $exam_name == 'UNIT TEST 2') {
+		// 				$term = 'TERM 1';
+		// 			} elseif ($exam_name == 'UNIT TEST 3' || $exam_name == 'UNIT TEST 4') {
+		// 				$term = 'TERM 2';
+		// 			} else {
+		// 				$term = $exam_name;
+		// 			}
 
 		// 			$where = [
-// 				'student_id' => $student_id,
-// 				'student_admission' => $student_admission,
-// 				'exam_id' => $exam_id,
-// 				'subject' => $subject,
-// 				'branch_id' => $branch_id
-// 			];
+		// 				'student_id' => $student_id,
+		// 				'student_admission' => $student_admission,
+		// 				'exam_id' => $exam_id,
+		// 				'subject' => $subject,
+		// 				'branch_id' => $branch_id
+		// 			];
 
 		// 			// Backend dynamic max marks validation
-// 			$student_data = get_data('student', $student_id)['data'] ?? [];
-// 			$student_class = $student_data['student_class'] ?? '';
-// 			if ($student_class != '' && $value !== '') {
-// 				$max_allowed = get_pt_max_mark($student_class, $subject, $col_name, $branch_id);
-// 				if (is_numeric($max_allowed)) {
-// 					if ((float)$value > (float)$max_allowed) {
-// 						echo json_encode(['status' => 'error', 'msg' => "Invalid marks! Maximum allowed marks for this column is $max_allowed."]);
-// 						break;
-// 					}
-// 				}
-// 			}
+		// 			$student_data = get_data('student', $student_id)['data'] ?? [];
+		// 			$student_class = $student_data['student_class'] ?? '';
+		// 			if ($student_class != '' && $value !== '') {
+		// 				$max_allowed = get_pt_max_mark($student_class, $subject, $col_name, $branch_id);
+		// 				if (is_numeric($max_allowed)) {
+		// 					if ((float)$value > (float)$max_allowed) {
+		// 						echo json_encode(['status' => 'error', 'msg' => "Invalid marks! Maximum allowed marks for this column is $max_allowed."]);
+		// 						break;
+		// 					}
+		// 				}
+		// 			}
 
 		// 			$search = get_all('tabulation', ['id'], $where);
-// 			if ($search['count'] > 0) {
-// 				$res = update_multi_data('tabulation', [$col_name => $value, 'term' => $term], $where);
-// 			} else {
-// 				$res = insert_data('tabulation', [
-// 					'student_id' => $student_id,
-// 					'student_admission' => $student_admission,
-// 					'exam_id' => $exam_id,
-// 					'term' => $term,
-// 					'subject' => $subject,
-// 					$col_name => $value,
-// 					'branch_id' => $branch_id,
-// 					'status' => 'ACTIVE'
-// 				]);
-// 			}
-// 			echo json_encode($res);
-// 			break;
+		// 			if ($search['count'] > 0) {
+		// 				$res = update_multi_data('tabulation', [$col_name => $value, 'term' => $term], $where);
+		// 			} else {
+		// 				$res = insert_data('tabulation', [
+		// 					'student_id' => $student_id,
+		// 					'student_admission' => $student_admission,
+		// 					'exam_id' => $exam_id,
+		// 					'term' => $term,
+		// 					'subject' => $subject,
+		// 					$col_name => $value,
+		// 					'branch_id' => $branch_id,
+		// 					'status' => 'ACTIVE'
+		// 				]);
+		// 			}
+		// 			echo json_encode($res);
+		// 			break;
 
 		case "save_exam_tabulation_marks":
+			if (!teacher_can_enter_marks()) {
+				echo json_encode(['status' => 'error', 'msg' => 'Marks entry is disabled for your account. Please contact Admin.']);
+				break;
+			}
 			extract($_POST);
 			$user_id = $_SESSION['user_id'];
 			$branch_id = get_data('user', $user_id, 'branch_id')['data'] ?? $_SESSION['branch_id'] ?? 1;
@@ -3078,22 +3228,10 @@ if (isset($_GET['task'])) {
 					$class = $student['data']['student_class'];
 					$section = $student['data']['student_section'];
 
-					$class_esc = mysqli_real_escape_string($con, (string) $class);
-					$section_esc = mysqli_real_escape_string($con, (string) $section);
-					$subject_esc = mysqli_real_escape_string($con, (string) $subject);
+					$assigned_subjects = get_exam_entry_subjects_list($class, $section, $branch_id, true, $teacher_id);
+					$assigned_ids = array_map('strval', array_column($assigned_subjects, 'id'));
 
-					$check_q = "SELECT t.id FROM timetable t 
-					            JOIN subject s ON (t.subject = s.subject_name OR t.subject = CONVERT(s.id, CHAR)) 
-					            WHERE t.teacher_id = '$teacher_id' 
-					            AND t.student_class = '$class_esc' 
-					            AND t.student_section = '$section_esc' 
-					            AND s.id = '$subject_esc'
-					            AND t.status = 'ACTIVE' 
-					            AND t.branch_id = '$branch_id' 
-					            LIMIT 1";
-					$check_assignment = direct_sql($check_q, 'get', false);
-
-					if ($check_assignment['count'] == 0) {
+					if (!in_array((string) $subject, $assigned_ids, true)) {
 						echo json_encode(['status' => 'error', 'msg' => 'You do not have permission to enter marks for this subject and class/section.']);
 						break;
 					}
@@ -3176,8 +3314,7 @@ if (isset($_GET['task'])) {
 						$all_data = array_combine($col_list, $line);
 
 						$emp_code = $all_data['emp_code'] ?? '';
-						if (empty($emp_code))
-							continue;
+						if (empty($emp_code)) continue;
 
 						$user_name = strtolower($emp_code);
 						$password = $all_data['password'] ?? '123456';
@@ -3279,46 +3416,24 @@ if (isset($_GET['task'])) {
 		case "get_exam_entry_subjects":
 			$class = trim($_POST['student_class'] ?? '');
 			$section = trim($_POST['student_section'] ?? '');
-			$branch = intval($_SESSION['branch_id']);
+			$branch = intval($_SESSION['branch_id'] ?? '');
 			$user_type = $_SESSION['user_type'] ?? '';
 
 			$options = "<option value=''>Select Subject</option>";
 
 			if ($class && $section) {
-				$class = addslashes($class);
-				$section = addslashes($section);
-
-				if (strtoupper($user_type) == 'TEACHER') {
+				$is_teacher = (strtoupper($user_type) == 'TEACHER');
+				$emp_id = 0;
+				if ($is_teacher) {
 					$emp = get_teacher_employee();
 					$emp_id = $emp['id'] ?? 0;
-
-					$query = "SELECT DISTINCT s.id, s.subject_name FROM timetable t 
-					          JOIN subject s ON (t.subject = s.subject_name OR t.subject = CONVERT(s.id, CHAR)) 
-					          WHERE t.teacher_id = '$emp_id' 
-					          AND t.student_class = '$class' 
-					          AND t.student_section = '$section' 
-					          AND t.status = 'ACTIVE' 
-					          AND s.status = 'ACTIVE'
-					          AND s.branch_id = $branch 
-					          AND t.branch_id = $branch 
-					          AND ifnull(s.show_in_report, 'YES') = 'YES'
-					          ORDER BY s.subject_name ASC";
-					//AND FIND_IN_SET('$class', s.student_class)
-				} else {
-					// For Admin/General, show all subjects for this class
-					// 	$query = "SELECT id, subject_name FROM subject WHERE FIND_IN_SET('$class', student_class) AND branch_id = $branch ORDER BY subject_order, subject_name ASC";
-					$query = "SELECT id, subject_name FROM subject WHERE FIND_IN_SET('$class', student_class) AND branch_id = $branch AND ifnull(show_in_report, 'YES') = 'YES' ORDER BY subject_order, subject_name ASC";
-
 				}
 
-				$res = direct_sql($query, 'get', false);
-
-				if ($res['status'] === 'success' && !empty($res['data'])) {
-					foreach ($res['data'] as $row) {
-						$sub_id = $row['id'];
-						$subj_name = $row['subject_name'];
-						$options .= "<option value='" . htmlspecialchars((string) $sub_id) . "'>" . htmlspecialchars((string) $subj_name) . "</option>";
-					}
+				$subjects = get_exam_entry_subjects_list($class, $section, $branch, $is_teacher, $emp_id);
+				foreach ($subjects as $row) {
+					$sub_id = $row['id'];
+					$subj_name = $row['subject_name'];
+					$options .= "<option value='" . htmlspecialchars((string)$sub_id) . "'>" . htmlspecialchars((string)$subj_name) . "</option>";
 				}
 			}
 			echo $options;
@@ -3332,6 +3447,7 @@ if (isset($_GET['task'])) {
 			break;
 
 		case "update_max_marks":
+			// 			print_r($_POST);
 			extract($_POST);
 			$res = update_data('max_marks', $_POST, $id);
 			$res['url'] = 'max_marks';
@@ -3361,8 +3477,7 @@ if (isset($_GET['task'])) {
 			foreach ($student_ids as $student_id) {
 				if (isset($grades[$student_id]) && is_array($grades[$student_id])) {
 					foreach ($grades[$student_id] as $subject_id => $grade) {
-						if (empty($grade))
-							continue; // skip empty grades
+						if (empty($grade)) continue; // skip empty grades
 
 						$check_sql = "SELECT id FROM co_scholastic_grades WHERE exam_id='$exam_id' AND student_id='$student_id' AND subject_id='$subject_id'";
 						$check_res = direct_sql($check_sql);
@@ -3404,7 +3519,7 @@ if (isset($_GET['task'])) {
 			break;
 
 		case "update_student_health":
-			$id = (int) ($_POST['id'] ?? 0);
+			$id = (int)($_POST['id'] ?? 0);
 			$field = trim($_POST['field'] ?? '');
 			$value = $_POST['value'] ?? '';
 			$allowed = ['urdu', 'height', 'weight'];
@@ -3415,7 +3530,7 @@ if (isset($_GET['task'])) {
 			if ($field == 'urdu') {
 				$value = $value == '1' ? '1' : '0';
 			} else {
-				$value = trim((string) $value);
+				$value = trim((string)$value);
 				if ($value !== '' && !is_numeric($value)) {
 					echo json_encode(['status' => 'error', 'msg' => 'Invalid value']);
 					break;
@@ -3424,6 +3539,182 @@ if (isset($_GET['task'])) {
 			$res = update_data('student', [$field => $value], $id);
 			echo json_encode(['status' => $res ? 'success' : 'error', 'msg' => $res ? 'Updated' : 'Update failed']);
 			break;
+
+
+		case "update_employee_toggle":
+
+			header('Content-Type: application/json');
+
+			$res = [
+				'status' => 'error',
+				'msg' => 'Invalid request'
+			];
+
+			$id = (int) ($_POST['id'] ?? 0);
+			$field = $_POST['field'] ?? '';
+			$value = $_POST['value'] ?? '';
+			$branch_id = (int) ($_SESSION['branch_id'] ?? 0);
+
+			// Session validation
+			if (empty($_SESSION['user_id']) || $branch_id <= 0) {
+
+				$res['msg'] = 'Session expired. Please login again.';
+
+				echo json_encode($res);
+				break;
+			}
+
+			// Apply your existing employee-management
+			// role/permission validation here.
+
+			// CSRF validation
+			if (
+				empty($_SESSION['emp_toggle_token']) ||
+				!is_string($_POST['csrf_token'] ?? null) ||
+				!hash_equals(
+					$_SESSION['emp_toggle_token'],
+					$_POST['csrf_token']
+				)
+			) {
+				$res['msg'] = 'Invalid security token';
+
+				echo json_encode($res);
+				break;
+			}
+
+			// Allowed fields and values
+			$allowed = [
+				'marks_entry' => ['YES', 'NO'],
+				'status' => ['ACTIVE', 'INACTIVE']
+			];
+
+			if (
+				$id <= 0 ||
+				!is_string($field) ||
+				!isset($allowed[$field]) ||
+				!in_array($value, $allowed[$field], true)
+			) {
+				$res['msg'] = 'Invalid field or value';
+
+				echo json_encode($res);
+				break;
+			}
+
+			// Check employee
+			$emp_res = get_data('employee', $id);
+
+			if (
+				($emp_res['count'] ?? 0) <= 0 ||
+				(int) $emp_res['data']['branch_id'] !== $branch_id
+			) {
+				$res['msg'] = 'Employee not found or access denied';
+
+				echo json_encode($res);
+				break;
+			}
+
+			$employee = $emp_res['data'];
+
+			if (in_array($employee['status'], ['AUTO', 'BLOCK'], true)) {
+
+				$res['msg'] = 'This employee cannot be updated';
+
+				echo json_encode($res);
+				break;
+			}
+
+			if (
+				$field === 'status' &&
+				!in_array($employee['status'], ['ACTIVE', 'INACTIVE'], true)
+			) {
+				$res['msg'] = 'Invalid employee status';
+
+				echo json_encode($res);
+				break;
+			}
+
+			// Update employee and login status together
+			try {
+
+				if (!mysqli_begin_transaction($con)) {
+					throw new Exception('Unable to start transaction');
+				}
+
+				$update = update_data(
+					'employee',
+					[$field => $value],
+					$id
+				);
+
+				if (($update['status'] ?? '') !== 'success') {
+					throw new Exception('Unable to update employee');
+				}
+
+				// Synchronize user login status
+				if ($field === 'status') {
+
+					$user_name = strtolower($employee['emp_code']);
+
+					$user_res = get_data(
+						'user',
+						$user_name,
+						null,
+						'user_name'
+					);
+
+					if (($user_res['count'] ?? 0) > 0) {
+
+						$user = $user_res['data'];
+
+						if (
+							(int) $user['branch_id'] !== $branch_id ||
+							$user['user_type'] !== 'TEACHER'
+						) {
+							throw new Exception('Linked user account mismatch');
+						}
+
+						$user_update = update_data(
+							'user',
+							['status' => $value],
+							$user['id']
+						);
+
+						if (($user_update['status'] ?? '') !== 'success') {
+							throw new Exception('Unable to update login status');
+						}
+					}
+				}
+
+				if (!mysqli_commit($con)) {
+					throw new Exception('Unable to save changes');
+				}
+
+				$res = [
+					'status' => 'success',
+					'msg' => $field === 'marks_entry'
+						? 'Marks entry permission updated successfully'
+						: 'Employee status updated successfully',
+					'id' => $id,
+					'field' => $field,
+					'value' => $value
+				];
+			} catch (Throwable $e) {
+
+				mysqli_rollback($con);
+
+				error_log($e->getMessage());
+
+				$res = [
+					'status' => 'error',
+					'msg' => 'Unable to update employee. Please try again.'
+				];
+			}
+
+			echo json_encode($res);
+
+			break;
+
+
 
 		default:
 			echo "<script> alert('Invalid Action'); window.location ='" . $_SERVER['HTTP_REFERER'] . "' </script>";

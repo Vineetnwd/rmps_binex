@@ -15,16 +15,17 @@ if ($exam_id != '') {
     $is_periodic = (strpos($exam_name_lower, 'periodic') !== false || strpos($exam_name_lower, 'pt') !== false);
 }
 
-// Determine permission (DEV, ADMIN, DBA can edit, teachers need employee config setup)
-$can_edit = 'NO';
+// Determine permission (DEV, ADMIN, DBA can edit; teachers/staff require employee.marks_entry === 'YES')
 $is_teacher = (strtoupper($user_type ?? '') == 'TEACHER');
-
-if (strtoupper($user_type ?? '') == 'ADMIN' || strtoupper($user_type ?? '') == 'DEV' || strtoupper($user_type ?? '') == 'DBA') {
+if (function_exists('teacher_can_enter_marks')) {
+    $can_edit = teacher_can_enter_marks() ? 'YES' : 'NO';
+} elseif (in_array(strtoupper($user_type ?? ''), ['ADMIN', 'DEV', 'DBA'], true)) {
     $can_edit = 'YES';
 } elseif ($is_teacher) {
-    $can_edit = 'YES'; // Teachers can edit their own classes/subjects
+    $emp = get_teacher_employee();
+    $can_edit = (strtoupper(trim((string)($emp['marks_entry'] ?? 'NO'))) === 'YES') ? 'YES' : 'NO';
 } else {
-    $emp_code = strtoupper(remove_space($_SESSION['user_name']));
+    $emp_code = strtoupper(remove_space($_SESSION['user_name'] ?? ''));
     $can_edit = get_data('employee', $emp_code, 'marks_entry', 'emp_code')['data'] ?? 'NO';
 }
 
@@ -273,25 +274,16 @@ if ($is_teacher) {
                                     <option value="">Select Subject</option>
                                     <?php
                                     if ($student_class != '') {
-                                        if ($is_teacher) {
-                                            $sql = "SELECT DISTINCT s.id, s.subject_name FROM timetable t 
-                                                    JOIN subject s ON (t.subject = s.subject_name OR t.subject = CONVERT(s.id, CHAR)) 
-                                                    WHERE t.teacher_id = '$teacher_id' 
-                                                    AND t.student_class = '$student_class' 
-                                                    AND t.student_section = '$student_section' 
-                                                    AND t.status = 'ACTIVE' 
-                                                    AND s.status = 'ACTIVE'
-                                                    AND FIND_IN_SET('$student_class', s.student_class)
-                                                    AND t.branch_id = '$branch_id' 
-                                                    AND s.branch_id = '$branch_id' 
-                                                    ORDER BY s.subject_name ASC";
-                                        } else {
-                                            $sql = "select * from subject where find_in_set('$student_class', student_class) and status='ACTIVE' and branch_id='$branch_id' and ifnull(show_in_report, 'YES') = 'YES' order by subject_order, subject_name";
-                                        }
-                                        $sub_res = direct_sql($sql, 'get', false);
-                                        foreach ($sub_res['data'] as $sub) {
+                                        $sub_rows = get_exam_entry_subjects_list(
+                                            $student_class,
+                                            $student_section,
+                                            $branch_id,
+                                            $is_teacher,
+                                            $teacher_id ?? 0
+                                        );
+                                        foreach ($sub_rows as $sub) {
                                             $sel = ($sub['id'] == $subject_id) ? 'selected' : '';
-                                            echo "<option value='" . $sub['id'] . "' $sel>" . $sub['subject_name'] . "</option>";
+                                            echo "<option value='" . htmlspecialchars((string)$sub['id']) . "' $sel>" . htmlspecialchars((string)$sub['subject_name']) . "</option>";
                                         }
                                     }
                                     ?>
